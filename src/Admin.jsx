@@ -3,7 +3,7 @@ import { Package, Plus, Edit2, Trash2, LogOut, CheckCircle, AlertCircle, Users, 
 import { launchProductWithPrice, calculateLaunchPricing } from '../backend/shopify-backend-launch.js';
 import './index.css';
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://vixara-backend.onrender.com';
+import { API_URL } from './api.js';
 
 export default function Admin() {
   const [token, setToken] = useState(localStorage.getItem('adminToken'));
@@ -30,17 +30,20 @@ export default function Admin() {
   const fetchData = async () => {
     try {
       const pRes = await fetch(`${API_URL}/api/products`);
+      if (!pRes.ok) throw new Error('Could not load catalog');
       const pData = await pRes.json();
+      if (!Array.isArray(pData)) throw new Error('Invalid catalog response');
       setProducts(pData);
       
       const headers = { 'Authorization': `Bearer ${token}` };
       const lRes = await fetch(`${API_URL}/api/leads`, { headers });
+      if (lRes.status === 401 || lRes.status === 403) { handleLogout(); setError('Please sign in again.'); return; }
       if (lRes.ok) setLeads(await lRes.json());
       
       const fRes = await fetch(`${API_URL}/api/feedback`, { headers });
       if (fRes.ok) setFeedback(await fRes.json());
     } catch (err) {
-      console.error(err);
+      setError('Unable to load admin data. Check your API connection.');
     }
   };
 
@@ -184,10 +187,11 @@ export default function Admin() {
   const handleDelete = async (id) => {
     if (!window.confirm('Delete this product?')) return;
     try {
-      await fetch(`${API_URL}/api/products/${id}`, {
+      const res = await fetch(`${API_URL}/api/products/${id}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) throw new Error('Delete failed');
       fetchData();
     } catch (err) {
       alert('Error deleting product');
@@ -213,7 +217,7 @@ export default function Admin() {
 
   const handleQuickStatusChange = async (product, newStatus) => {
     try {
-      await fetch(`${API_URL}/api/products/${product.id}`, {
+      const res = await fetch(`${API_URL}/api/products/${product.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -221,6 +225,7 @@ export default function Admin() {
         },
         body: JSON.stringify({ ...product, status: newStatus })
       });
+      if (!res.ok) throw new Error('Status update failed');
       fetchData();
     } catch (err) {
       alert('Failed to update status');
@@ -271,6 +276,7 @@ export default function Admin() {
           </button>
         </header>
 
+        {error && <p role='alert' style={{color:'#fca5a5'}}>{error}</p>}
         {/* Admin Navigation Tabs */}
         <div className="admin-tabs" style={{ display: 'flex', gap: '10px', marginBottom: '30px', borderBottom: '1px solid var(--hairline-strong)', paddingBottom: '16px' }}>
           <button className={`filter-btn ${activeTab === 'products' ? 'active' : ''}`} onClick={() => setActiveTab('products')} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -286,7 +292,7 @@ export default function Admin() {
             <MessageSquare size={14} /> Feedback ({feedback.length})
           </button>
           <button className={`filter-btn ${activeTab === 'launch' ? 'active' : ''}`} onClick={() => setActiveTab('launch')} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-            <Rocket size={14} /> Shopify Launch Engine
+            <Rocket size={14} /> Shopify Launch Preview
           </button>
         </div>
 
@@ -303,7 +309,7 @@ export default function Admin() {
                 <h4 style={{ color: '#6ee7b7' }}>{restockingCount}</h4>
               </div>
               <div className="pipeline-card">
-                <span>Live Pre-Order Leads</span>
+                <span>Expressions of Interest</span>
                 <h4 style={{ color: '#93c5fd' }}>{leads.length}</h4>
               </div>
               <div className="pipeline-card">
@@ -344,7 +350,7 @@ export default function Admin() {
                         <strong>{p.name}</strong>
                         <div style={{ fontSize: 11, color: 'var(--bone-dim)' }}>{p.brand} · {p.category}</div>
                       </td>
-                      <td style={{ padding: '12px' }}>${p.price}</td>
+                      <td style={{ padding: '12px' }}>₹{p.price}</td>
                       <td style={{ padding: '12px' }}>
                         <span className={`status-badge-admin ${p.status === 'Coming Soon' ? 'coming-soon' : p.status === 'Coming Back' ? 'coming-back' : 'out-of-stock'}`}>
                           {p.status}
@@ -401,7 +407,7 @@ export default function Admin() {
                       <td style={{ padding: '12px' }} className="mono">{p.id}</td>
                       <td style={{ padding: '12px' }}>{p.brand}</td>
                       <td style={{ padding: '12px' }}>{p.name}</td>
-                      <td style={{ padding: '12px' }}>${p.price}</td>
+                      <td style={{ padding: '12px' }}>₹{p.price}</td>
                       <td style={{ padding: '12px' }}>
                         <span className={`status-badge-admin ${(!p.status || p.status === 'Available') ? 'available' : p.status === 'Coming Soon' ? 'coming-soon' : p.status === 'Coming Back' ? 'coming-back' : 'out-of-stock'}`}>
                           {p.status || 'Available'}
@@ -420,33 +426,33 @@ export default function Admin() {
           </>
         )}
 
-        {/* Shopify Launch Engine */}
+        {/* Shopify Launch Preview */}
         {activeTab === 'launch' && (
           <section className="admin-launch-panel">
             <div className="admin-section-toolbar">
               <div>
-                <h3 className="display" style={{ fontSize: '24px', margin: 0 }}>Shopify One-Click Launch Engine</h3>
-                <p style={{ color: 'var(--bone-dim)', fontSize: '14px', marginTop: '8px' }}>Dynamic pricing and section controller.</p>
+                <h3 className="display" style={{ fontSize: '24px', margin: 0 }}>Shopify Launch Preview</h3>
+                <p style={{ color: 'var(--bone-dim)', fontSize: '14px', marginTop: '8px' }}>Calculate a proposed launch price. Shopify is not connected.</p>
               </div>
               <Rocket className="accent-icon" size={30} />
             </div>
             <form className="admin-launch-form" onSubmit={handleLaunch}>
-              <label className="admin-label">Launch Price ($)
+              <label className="admin-label">Launch Price (₹)
                 <input className="admin-input" type="number" min="100" value={priceInput} onChange={(e) => setPriceInput(Number(e.target.value))} />
               </label>
               <label className="admin-label">VIP Discount (%)
                 <input className="admin-input" type="number" min="1" max="90" value={discountPercent} onChange={(e) => setDiscountPercent(Number(e.target.value))} />
               </label>
-              <button type="submit" className="btn-primary"><Zap size={14} /> One-Click Launch</button>
+              <button type="submit" className="btn-primary"><Zap size={14} /> Generate launch preview</button>
             </form>
             <div className="admin-launch-preview">
               <span>Reserved price</span>
-              <strong>${calculateLaunchPricing(priceInput, discountPercent).finalPrice.toLocaleString()}</strong>
+              <strong>₹{calculateLaunchPricing(priceInput, discountPercent).finalPrice.toLocaleString()}</strong>
               <span>{discountPercent}% VIP discount</span>
             </div>
             {launchResult && (
               <div className="payload-box">
-                <div className="payload-title"><Sliders size={14} /> Shopify Admin GraphQL Payload Sent</div>
+                <div className="payload-title"><Sliders size={14} /> Shopify GraphQL Payload Preview (not sent)</div>
                 <p>{launchResult.message}</p>
                 <pre>{JSON.stringify(launchResult.variables, null, 2)}</pre>
               </div>
@@ -458,8 +464,8 @@ export default function Admin() {
         {activeTab === 'leads' && (
           <>
             <div style={{ marginBottom: '24px' }}>
-              <h3 className="display" style={{ fontSize: '24px', margin: 0 }}>Customer Leads &amp; Pre-Orders ({leads.length})</h3>
-              <p style={{ color: 'var(--bone-dim)', fontSize: '14px', marginTop: '8px' }}>Customers who requested VIP access or reserved upcoming sizes on the storefront.</p>
+              <h3 className="display" style={{ fontSize: '24px', margin: 0 }}>Customer Interest &amp; Leads ({leads.length})</h3>
+              <p style={{ color: 'var(--bone-dim)', fontSize: '14px', marginTop: '8px' }}>Customers who requested access or expressed interest in upcoming sizes.</p>
             </div>
             <div className="admin-table-wrap" style={{ background: 'var(--card)', padding: '20px', overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
@@ -567,7 +573,7 @@ export default function Admin() {
               <label className="admin-label">ID / SKU (e.g. VX-0999) <input className="filter-btn" style={{ width: '100%', marginTop: '6px' }} name="id" value={formData.id} onChange={handleChange} required disabled={isEditing} /></label>
               <label className="admin-label">Brand <input className="filter-btn" style={{ width: '100%', marginTop: '6px' }} name="brand" value={formData.brand} onChange={handleChange} required /></label>
               <label className="admin-label">Name <input className="filter-btn" style={{ width: '100%', marginTop: '6px' }} name="name" value={formData.name} onChange={handleChange} required /></label>
-              <label className="admin-label">Price ($) <input className="filter-btn" type="number" style={{ width: '100%', marginTop: '6px' }} name="price" value={formData.price} onChange={handleChange} required /></label>
+              <label className="admin-label">Price (₹) <input className="filter-btn" type="number" style={{ width: '100%', marginTop: '6px' }} name="price" value={formData.price} onChange={handleChange} required /></label>
               <label className="admin-label">Size <input className="filter-btn" style={{ width: '100%', marginTop: '6px' }} name="size" value={formData.size} onChange={handleChange} required /></label>
               <label className="admin-label">Category <input className="filter-btn" style={{ width: '100%', marginTop: '6px' }} name="category" value={formData.category} onChange={handleChange} required /></label>
               {/* Image Upload Zone & Previews (JPEG/PNG, single or multiple) */}
