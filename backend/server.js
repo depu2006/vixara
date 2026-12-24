@@ -44,7 +44,7 @@ async function initialize(){
   if(!admin.count){
     const username=clean(process.env.ADMIN_USERNAME,100)||'admin';
     const password=process.env.ADMIN_PASSWORD||'';
-    if(password.length<12||Buffer.byteLength(password)>72)throw new Error('For a new database, set ADMIN_PASSWORD (12–72 bytes).');
+    if(password.length<8||Buffer.byteLength(password)>72)throw new Error('For a new database, set ADMIN_PASSWORD (8–72 bytes).');
     await run('INSERT INTO AdminUsers(username,password) VALUES(?,?)',[username,await bcrypt.hash(password,12)]);
     console.log('Admin user created:',username);
   }
