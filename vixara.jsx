@@ -246,10 +246,15 @@ function ProductDialog({product,initialTab='details',saved,toggle,onClose}) {
 }
 
 function Dashboard({products,savedCount,onCollection,onVault,onSaved,onPrivate,onStudio,onOffer,onProduct}) {
-  const featured=products.find(p=>p.id==='VX-1001')||products[0];
+  const first=products.find(p=>p.id==='VX-1002')||products[1];
+  const second=products.find(p=>p.id==='VX-1001')||products[0];
   const [heroIndex,setHeroIndex]=useState(0);
-  const showcase=[featured,...products.filter(p=>p.id!==featured?.id&&available(p)).slice(0,3)].filter(Boolean);
+  const [slideDir,setSlideDir]=useState('next');
+  const rest=products.filter(p=>p.id!==first?.id&&p.id!==second?.id&&available(p)).slice(0,2);
+  const showcase=[first,second,...rest].filter(Boolean);
   const hero=showcase[heroIndex%Math.max(1,showcase.length)];
+  const prevHero=()=>{setSlideDir('prev');setHeroIndex(i=>(i-1+showcase.length)%showcase.length);};
+  const nextHero=()=>{setSlideDir('next');setHeroIndex(i=>(i+1)%showcase.length);};
   const left=[{icon:ArrowDown,title:'Explore collection',sub:'Browse the current edit',action:onCollection},{icon:Clock,title:'The vault',sub:'Upcoming & returning pieces',action:onVault},{icon:Heart,title:'Your wishlist',sub:savedCount+' saved '+(savedCount===1?'piece':'pieces'),action:onSaved}];
   const right=[{icon:Shirt,title:'Try-on studio',sub:'Style a piece your way',action:onStudio},{icon:MessageCircle,title:'Price concierge',sub:'Request a personal quote',action:onOffer},{icon:Mail,title:'Private access',sub:'Stay close to new releases',action:onPrivate}];
   function NavTiles({items}){return <div className="vx-portal-links">{items.map(({icon:Icon,title,sub,action})=><button className="vx-portal-link" onClick={action} key={title}><span className="vx-portal-icon"><Icon size={19} strokeWidth={1.45}/></span><span><strong>{title}</strong><small>{sub}</small></span><ArrowUpRight className="vx-tile-arrow" size={15}/></button>)}</div>;}
@@ -258,8 +263,8 @@ function Dashboard({products,savedCount,onCollection,onVault,onSaved,onPrivate,o
     <div className="vx-portal">
       <NavTiles items={left}/>
       <div className="vx-showcase">
-        {hero?<><div className="vx-showcase-frame"><button className="vx-showcase-photo" onClick={()=>onProduct(hero)} aria-label={'View '+hero.name}><ProductImage key={hero.id} className="vx-hero-swap" product={hero} fetchPriority="high"/></button></div>
-          <div className="vx-showcase-caption"><div><span className="vx-kicker">Featured piece</span><button onClick={()=>onProduct(hero)}>{hero.name} <ArrowUpRight size={14}/></button></div><div className="vx-carousel-controls"><button aria-label="Previous featured piece" onClick={()=>setHeroIndex(i=>(i-1+showcase.length)%showcase.length)}><ChevronLeft size={19}/></button><span>{heroIndex%showcase.length+1}/{showcase.length}</span><button aria-label="Next featured piece" onClick={()=>setHeroIndex(i=>(i+1)%showcase.length)}><ChevronRight size={19}/></button></div></div>
+        {hero?<><div className="vx-showcase-frame"><button className="vx-showcase-photo" onClick={()=>onProduct(hero)} aria-label={'View '+hero.name}><ProductImage key={hero.id} className={`vx-hero-swap vx-hero-${slideDir}`} product={hero} fetchPriority="high"/></button></div>
+          <div className="vx-showcase-caption"><div key={hero.id} className="vx-caption-swap"><span className="vx-kicker">Featured piece</span><button onClick={()=>onProduct(hero)}>{hero.name} <ArrowUpRight size={14}/></button></div><div className="vx-carousel-controls"><button aria-label="Previous featured piece" onClick={prevHero}><ChevronLeft size={19}/></button><span>{heroIndex%showcase.length+1}/{showcase.length}</span><button aria-label="Next featured piece" onClick={nextHero}><ChevronRight size={19}/></button></div></div>
         </>:<p>The collection is currently being updated.</p>}
       </div>
       <NavTiles items={right}/>
