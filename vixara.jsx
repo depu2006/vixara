@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Heart, Search, X, Menu, Clock, Shirt, Sparkles, MessageCircle, Mail, CheckCircle2, SlidersHorizontal, Image as ImageIcon, ShieldCheck } from 'lucide-react';
 import { VIXARA_CATALOG, attachViews } from './src/data/catalog.js';
 import { api, post } from './src/api.js';
@@ -38,6 +38,32 @@ function useCatalog() {
     return () => {active=false;controller.abort();clearTimeout(timeout);};
   },[]);
   return {products,source};
+}
+
+function Reveal({children,className='',delay=0,as:Tag='div'}) {
+  const ref=useRef(null);
+  const [shown,setShown]=useState(false);
+  useEffect(()=>{
+    const el=ref.current;
+    if(!el)return;
+    if(typeof IntersectionObserver==='undefined'){setShown(true);return;}
+    const io=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){setShown(true);io.disconnect();}
+    },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+    io.observe(el);
+    return ()=>io.disconnect();
+  },[]);
+  return <Tag ref={ref} className={`vx-reveal ${shown?'is-visible':''} ${className}`} style={delay?{transitionDelay:`${delay}ms`}:undefined}>{children}</Tag>;
+}
+
+function EditorialMarquee() {
+  const items=['New Season Edit','Handpicked Kurtis','AI Virtual Try-On','Private Concierge','Timeless Silhouettes'];
+  const track=[...items,...items];
+  return <div className="vx-marquee" aria-hidden="true">
+    <div className="vx-marquee-track">
+      {track.map((text,i)=><span key={i}>{text}<em className="vx-marquee-dot">✦</em></span>)}
+    </div>
+  </div>;
 }
 
 function ProductImage({product, ...props}) {
@@ -159,7 +185,7 @@ function ProductDialog({product,initialTab='details',saved,toggle,onClose}) {
           {[['details','Details'],['studio','Try on'],['interest','Contact'],...(available(product)?[['offer','Negotiate']]:[]),['feedback','Feedback']].map(([k,l])=><button className={tab===k?'selected':''} onClick={()=>setTab(k)} key={k}>{l}</button>)}
         </div>
         {tab==='details'&&<div className="vx-detail-actions"><p>Explore the details, save this piece to your personal edit, or contact Vixara for sizing and availability.</p><button className="vx-solid" onClick={()=>setTab('interest')}>{available(product)?'I’m interested':'Notify me / enquire'}<ArrowRight size={18}/></button>{available(product)&&<button className="vx-outline" onClick={()=>setTab('offer')}><MessageCircle size={17}/> Negotiate price</button>}<button className="vx-outline" onClick={()=>setTab('studio')}><Shirt size={17}/> Try-on studio</button></div>}
-        {tab==='studio'&&<p>Upload a photo to make a manual styling comparison. This is a browser-only overlay, not AI garment fitting.</p>}
+        {tab==='studio'&&<p>Upload a full-length photo — we detect head-to-ankles framing in your browser, then fit this kurthi onto you using AI.</p>}
         {tab==='interest'&&<ContactForm product={product}/>}
         {tab==='offer'&&<OfferForm product={product}/>}
         {tab==='feedback'&&<FeedbackForm product={product}/>}
@@ -182,7 +208,7 @@ function Dashboard({products,savedCount,onCollection,onVault,onSaved,onPrivate,o
     <div className="vx-portal">
       <NavTiles items={left}/>
       <div className="vx-showcase">
-        {hero?<><div className="vx-showcase-frame"><button className="vx-showcase-photo" onClick={()=>onProduct(hero)} aria-label={'View '+hero.name}><ProductImage product={hero} fetchPriority="high"/></button></div>
+        {hero?<><div className="vx-showcase-frame"><button className="vx-showcase-photo" onClick={()=>onProduct(hero)} aria-label={'View '+hero.name}><ProductImage key={hero.id} className="vx-hero-swap" product={hero} fetchPriority="high"/></button></div>
           <div className="vx-showcase-caption"><div><span className="vx-kicker">Featured piece</span><button onClick={()=>onProduct(hero)}>{hero.name} <ArrowUpRight size={14}/></button></div><div className="vx-carousel-controls"><button aria-label="Previous featured piece" onClick={()=>setHeroIndex(i=>(i-1+showcase.length)%showcase.length)}><ChevronLeft size={19}/></button><span>{heroIndex%showcase.length+1}/{showcase.length}</span><button aria-label="Next featured piece" onClick={()=>setHeroIndex(i=>(i+1)%showcase.length)}><ChevronRight size={19}/></button></div></div>
         </>:<p>The collection is currently being updated.</p>}
       </div>
@@ -195,21 +221,21 @@ function Dashboard({products,savedCount,onCollection,onVault,onSaved,onPrivate,o
 function EditorialBanner({products,onBrowse}) {
   const first=products.find(p=>p.id==='VX-1002')||products[0];
   const second=products.find(p=>p.id==='VX-1006')||products[1];
-  return <div className="vx-editorial-banner">
+  return <Reveal className="vx-editorial-banner">
     <div className="vx-banner-copy"><span className="vx-kicker">The seasonal edit</span><h2>Everyday<br/><em>elegance.</em></h2><p>Botanical prints, rich hues and effortless silhouettes.</p><button className="vx-banner-button" onClick={onBrowse}>Shop the edit <ArrowRight size={17}/></button></div>
     <div className="vx-banner-photos">{first&&<ProductImage product={first} loading="lazy"/>}{second&&<ProductImage product={second} loading="lazy"/>}</div>
-  </div>;
+  </Reveal>;
 }
 
-function ProductCard({p,saved,toggle,onOpen}) {
-  return <article className="vx-product">
+function ProductCard({p,saved,toggle,onOpen,index=0}) {
+  return <Reveal as="article" className="vx-product" delay={Math.min(index%4,3)*70}>
     <div className="vx-product-visual">
       <button className="vx-product-open" onClick={()=>onOpen(p)} aria-label={'View '+p.name}><ProductImage product={p} loading="lazy"/><span className="vx-quick">Explore piece <ArrowUpRight size={14}/></span></button>
       {!available(p)&&<span className="vx-stock-label">{statusName(p.status)}</span>}
       <button className={'vx-heart '+(saved?'is-saved':'')} aria-label={(saved?'Remove ':'Save ')+p.name} aria-pressed={saved} onClick={()=>toggle(p.id)}><Heart size={19} strokeWidth={1.5} fill={saved?'currentColor':'none'}/></button>
     </div>
     <div className="vx-product-info"><div><button className="vx-product-name" onClick={()=>onOpen(p)}>{p.name}</button><p>{p.category} · Size {p.size||'—'}</p></div><span>{money(p.price)}</span></div>
-  </article>;
+  </Reveal>;
 }
 
 function Collection({products,saved,toggle,onOpen,onlySaved,status,setStatus,search,setSearch,collectionPage}) {
@@ -245,7 +271,7 @@ function Collection({products,saved,toggle,onOpen,onlySaved,status,setStatus,sea
         <label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name A–Z</option></select></label>
         <button onClick={reset} className="vx-reset">Clear filters</button>
       </div>
-      {filtered.length?<div className={'vx-product-grid '+(filtered.length>=5&&!onlySaved?'vx-editorial-grid':'')}>{filtered.map(p=><ProductCard key={p.id} p={p} saved={saved.includes(p.id)} toggle={toggle} onOpen={onOpen}/>)}</div>:<div className="vx-empty"><Heart size={28} strokeWidth={1.3}/><h3>{onlySaved?'No saved pieces match':'No pieces found'}</h3><p>{onlySaved?'Use the heart on a product to add it to your wishlist.':'Try a different search or clear your filters.'}</p><button className="vx-banner-button" onClick={reset}>Clear filters</button></div>}
+      {filtered.length?<div className={'vx-product-grid '+(filtered.length>=5&&!onlySaved?'vx-editorial-grid':'')}>{filtered.map((p,i)=><ProductCard key={p.id} p={p} index={i} saved={saved.includes(p.id)} toggle={toggle} onOpen={onOpen}/>)}</div>:<div className="vx-empty"><Heart size={28} strokeWidth={1.3}/><h3>{onlySaved?'No saved pieces match':'No pieces found'}</h3><p>{onlySaved?'Use the heart on a product to add it to your wishlist.':'Try a different search or clear your filters.'}</p><button className="vx-banner-button" onClick={reset}>Clear filters</button></div>}
       {!collectionPage&&!onlySaved&&<Link className="vx-all-link" to="/collection">Visit the complete collection <ArrowRight size={16}/></Link>}
     </div>
   </section>;
@@ -262,13 +288,36 @@ export default function VixaraSite({collectionPage=false}) {
   const [status,setStatus]=useState('All');
   const [onlySaved,setOnlySaved]=useState(false);
   const location=useLocation();
+  const navigate=useNavigate();
   const open=(p,initial='details')=>{setTab(initial);setSelected(p);};
-  const scrollTo=(id='collection')=>requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'}));
-  const browse=(next='All',savedOnly=false)=>{setMenu(false);setStatus(next);setOnlySaved(savedOnly);setSearch('');scrollTo();};
+  const browse=(next='All',savedOnly=false,focusSearch=false)=>{
+    setMenu(false);
+    const params=new URLSearchParams();
+    if(next==='Vault') params.set('status','vault');
+    else if(next&&next!=='All') params.set('status',next);
+    if(savedOnly) params.set('saved','1');
+    if(focusSearch) params.set('search','1');
+    const qs=params.toString();
+    const target='/collection'+(qs?'?'+qs:'');
+    if(location.pathname==='/collection'){
+      setStatus(next);setOnlySaved(savedOnly);setSearch('');
+      navigate(target,{replace:true});
+      window.scrollTo({top:0,behavior:'smooth'});
+    }else{
+      navigate(target);
+    }
+  };
   useEffect(()=>{
     const q=new URLSearchParams(location.search);
-    setStatus(q.get('status')==='vault'?'Vault':'All');setOnlySaved(q.get('saved')==='1');setSearch('');setMenu(false);
-    if(location.pathname==='/collection')window.scrollTo(0,0);
+    const st=q.get('status');
+    setStatus(st==='vault'?'Vault':st||'All');
+    setOnlySaved(q.get('saved')==='1');
+    setSearch('');
+    setMenu(false);
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(q.get('search')==='1'){
+      setTimeout(()=>document.querySelector('.vx-search input')?.focus({preventScroll:true}),380);
+    }
   },[location.pathname,location.search]);
   const openFirst=(mode)=>{const p=products.find(available)||(mode==="studio"?products[0]:null);if(p)open(p,mode);else {setModal('empty');}};
   const links=[['Collection',()=>browse()],['The vault',()=>browse('Vault')],['Private access',()=>setModal('private')]];
@@ -276,14 +325,13 @@ export default function VixaraSite({collectionPage=false}) {
     <header className="vx-topbar">
       <div className="vx-header-left"><button className="vx-top-icon vx-menu-toggle" aria-label="Open navigation" aria-expanded={menu} onClick={()=>setMenu(m=>!m)}>{menu?<X size={22}/>:<Menu size={22}/>}</button><nav aria-label="Main navigation">{links.map(([name,fn])=><button key={name} onClick={fn}>{name}</button>)}</nav></div>
       <Link className="vx-wordmark" to="/" aria-label="Vixara home">VIXARA<span>INDIAN WEAR</span></Link>
-      <div className="vx-header-right"><button className="vx-top-icon" aria-label="Search collection" onClick={()=>{browse();setTimeout(()=>document.querySelector('.vx-search input')?.focus({preventScroll:true}),250);}}><Search size={20}/></button><button className="vx-top-icon" aria-label={'Wishlist, '+saved.length+' saved pieces'} onClick={()=>browse('All',true)}><Heart size={20}/>{saved.length>0&&<span className="vx-count">{saved.length}</span>}</button></div>
+      <div className="vx-header-right"><button className="vx-top-icon" aria-label="Search collection" onClick={()=>browse('All',false,true)}><Search size={20}/></button><button className="vx-top-icon" aria-label={'Wishlist, '+saved.length+' saved pieces'} onClick={()=>browse('All',true)}><Heart size={20}/>{saved.length>0&&<span className="vx-count">{saved.length}</span>}</button></div>
     </header>
     {menu&&<nav className="vx-mobile-menu" aria-label="Mobile navigation">{links.map(([name,fn])=><button key={name} onClick={()=>{setMenu(false);fn();}}>{name}<ArrowUpRight size={16}/></button>)}<Link to="/" onClick={()=>setMenu(false)}>Home <ArrowUpRight size={16}/></Link></nav>}
-    <main>
-      {!collectionPage&&<><Dashboard products={products} savedCount={saved.length} onCollection={()=>browse()} onVault={()=>browse('Vault')} onSaved={()=>browse('All',true)} onPrivate={()=>setModal('private')} onStudio={()=>openFirst('studio')} onOffer={()=>openFirst('offer')} onProduct={open}/><EditorialBanner products={products} onBrowse={()=>browse('Available')}/></>}
-      {collectionPage&&<div className="vx-collection-intro"><Link to="/">Home</Link><span>/</span><span>Collection</span></div>}
-      <Collection products={products} saved={saved} toggle={toggle} onOpen={open} onlySaved={onlySaved} status={status} setStatus={setStatus} search={search} setSearch={setSearch} collectionPage={collectionPage}/>
-      <section id="private" className="vx-private-strip"><div><p className="vx-kicker">Vixara private access</p><h2>Make it <em>personal.</em></h2><p>Leave your contact details to hear about new pieces and availability.</p></div><button className="vx-outline" onClick={()=>setModal('private')}>Request access <ArrowRight size={17}/></button></section>
+    <main key={location.pathname} className="vx-page-transition">
+      {!collectionPage&&<><Dashboard products={products} savedCount={saved.length} onCollection={()=>browse()} onVault={()=>browse('Vault')} onSaved={()=>browse('All',true)} onPrivate={()=>setModal('private')} onStudio={()=>openFirst('studio')} onOffer={()=>openFirst('offer')} onProduct={open}/><EditorialMarquee/><EditorialBanner products={products} onBrowse={()=>browse('Available')}/></>}
+      {collectionPage&&<><div className="vx-collection-intro"><Link to="/">Home</Link><span>/</span><span>Collection</span></div><Collection products={products} saved={saved} toggle={toggle} onOpen={open} onlySaved={onlySaved} status={status} setStatus={setStatus} search={search} setSearch={setSearch} collectionPage={collectionPage}/></>}
+      <Reveal as="section" id="private" className="vx-private-strip"><div><p className="vx-kicker">Vixara private access</p><h2>Make it <em>personal.</em></h2><p>Leave your contact details to hear about new pieces and availability.</p></div><button className="vx-outline" onClick={()=>setModal('private')}>Request access <ArrowRight size={17}/></button></Reveal>
     </main>
     <footer className="vx-footer"><Link className="vx-wordmark" to="/">VIXARA<span>INDIAN WEAR</span></Link><div><Link to="/collection">Collection</Link><button onClick={()=>browse('Vault')}>The vault</button><button onClick={()=>setModal('private')}>Contact</button></div><div className="vx-footer-meta"><span>© {new Date().getFullYear()} Vixara</span><Link to="/admin">Admin</Link></div></footer>
     {(source==='local'||source==='legacy')&&<p className="vx-catalog-note">{source==='local'?'Showing the saved catalog. Live requests require a connected backend.':'Showing the supplied catalog alongside compatible live additions.'}</p>}

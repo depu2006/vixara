@@ -169,6 +169,60 @@ body { margin:0; }
 .tryon-spin{animation:vx-spin 1s linear infinite;flex-shrink:0;}
 @keyframes vx-spin{to{transform:rotate(360deg)}}
 .tryon-actions .vx-solid:disabled{opacity:.45;cursor:not-allowed;}
+/* Floree-inspired luxury editorial motion & smooth page navigation */
+:root{--ease-editorial:cubic-bezier(0.22,1,0.36,1);}
+@keyframes vx-fade-up{from{opacity:0;transform:translateY(26px);}to{opacity:1;transform:translateY(0);}}
+@keyframes vx-clip-reveal{from{opacity:0;clip-path:inset(8% 0 0 0);transform:scale(1.06);}to{opacity:1;clip-path:inset(0 0 0 0);transform:scale(1);}}
+@keyframes vx-page-enter{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+@keyframes vx-hero-swap{from{opacity:0;transform:scale(1.045);}to{opacity:1;transform:scale(1);}}
+@keyframes vx-marquee-scroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes vx-overlay-in{from{opacity:0;}to{opacity:1;}}
+@keyframes vx-dialog-in{from{opacity:0;transform:translateY(18px) scale(0.985);}to{opacity:1;transform:translateY(0) scale(1);}}
+
+.vx-page-transition{animation:vx-page-enter .55s var(--ease-editorial) both;}
+.vx-dashboard-title .vx-kicker{animation:vx-fade-up .75s var(--ease-editorial) .05s both;}
+.vx-dashboard-title h1{animation:vx-fade-up .9s var(--ease-editorial) .14s both;}
+.vx-showcase-frame{overflow:hidden;animation:vx-clip-reveal 1.1s var(--ease-editorial) .18s both;}
+.vx-showcase-photo img{transition:transform .9s var(--ease-editorial);}
+.vx-showcase-photo:hover img{transform:scale(1.045);}
+.vx-hero-swap{animation:vx-hero-swap .65s var(--ease-editorial) both;}
+.vx-showcase-caption{animation:vx-fade-up .8s var(--ease-editorial) .38s both;}
+.vx-portal-links .vx-portal-link{opacity:0;animation:vx-fade-up .75s var(--ease-editorial) forwards;transition:transform .38s var(--ease-editorial),border-color .35s ease,background .35s ease;}
+.vx-portal-links .vx-portal-link:nth-child(1){animation-delay:.22s;}
+.vx-portal-links .vx-portal-link:nth-child(2){animation-delay:.32s;}
+.vx-portal-links .vx-portal-link:nth-child(3){animation-delay:.42s;}
+.vx-portal-link:hover{transform:translateY(-3px);}
+.vx-portal-link .vx-tile-arrow{transition:transform .35s var(--ease-editorial);}
+.vx-portal-link:hover .vx-tile-arrow{transform:translate(3px,-3px);}
+.vx-down{animation:vx-fade-up .8s var(--ease-editorial) .5s both;transition:transform .35s var(--ease-editorial),color .3s ease;}
+.vx-down:hover{transform:translateY(3px);}
+
+/* Animated hairline underlines on top navigation */
+.vx-header-left nav button{position:relative;}
+.vx-header-left nav button::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease-editorial);}
+.vx-header-left nav button:hover::after{transform:scaleX(1);transform-origin:left;}
+
+/* Scroll-triggered reveal */
+.vx-reveal{opacity:0;transform:translateY(28px);transition:opacity .85s var(--ease-editorial),transform .85s var(--ease-editorial);will-change:opacity,transform;}
+.vx-reveal.is-visible{opacity:1;transform:translateY(0);}
+
+/* Luxury editorial marquee ribbon */
+.vx-marquee{overflow:hidden;background:#191510;border-top:1px solid #b08e5a38;border-bottom:1px solid #b08e5a38;padding:15px 0;white-space:nowrap;user-select:none;}
+.vx-marquee-track{display:inline-flex;align-items:center;gap:38px;animation:vx-marquee-scroll 30s linear infinite;}
+.vx-marquee-track span{font:500 11px var(--sans);letter-spacing:.24em;text-transform:uppercase;color:#d6bb8a;display:inline-flex;align-items:center;gap:38px;}
+.vx-marquee-dot{font-style:normal;color:#9d7e4d;font-size:10px;}
+.vx-marquee:hover .vx-marquee-track{animation-play-state:paused;}
+
+/* Smooth card & banner hover image zoom */
+.vx-banner-photos img,.vx-product-open img{transition:transform .85s var(--ease-editorial);}
+.vx-editorial-banner:hover .vx-banner-photos img{transform:scale(1.035);}
+.vx-product:hover .vx-product-open img{transform:scale(1.05);}
+.vx-banner-button svg,.vx-outline svg,.vx-solid svg,.vx-all-link svg{transition:transform .35s var(--ease-editorial);}
+.vx-banner-button:hover svg,.vx-outline:hover svg,.vx-solid:hover svg,.vx-all-link:hover svg{transform:translateX(4px);}
+
+/* Smooth dialog open */
+.vx-dialog-overlay{animation:vx-overlay-in .28s ease both;}
+.vx-dialog{animation:vx-dialog-in .42s var(--ease-editorial) both;}
 /* Existing admin remains a separate authenticated route. */
 .admin-page .admin-tabs{flex-wrap:wrap;}
 .admin-page .admin-table-wrap{border:1px solid var(--hairline);}
