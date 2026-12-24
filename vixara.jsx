@@ -108,14 +108,31 @@ function MoreDetailsSection({products}) {
 
 function MoreThanATrendSection() {
   return <section className="vx-trend" aria-label="Why It's More Than a Trend">
-    <Reveal direction="up" className="vx-trend-frame">
-      <img
-        className="vx-trend-full-art"
-        src="/images/more-than-a-trend.png"
-        alt="Why It's More Than a Trend — timeless sustainable luxury fashion"
-        loading="lazy"
-      />
-    </Reveal>
+    <div className="vx-trend-grid">
+      <Reveal direction="left" className="vx-trend-col vx-trend-left">
+        <p>Luxury fashion has long been associated with excess, but today’s discerning consumer is looking beyond opulence. Sustainability in luxury fashion is no longer a niche market; it’s an essential part of the industry’s future.</p>
+        <div className="vx-trend-rule vx-rule-top" aria-hidden="true">
+          <span className="vx-trend-cross"/>
+        </div>
+      </Reveal>
+      <div className="vx-trend-center">
+        <Reveal direction="up" className="vx-trend-half vx-trend-top">
+          <img src="/images/sculpture-top.png" alt="Classical sculpture upper half" loading="lazy"/>
+        </Reveal>
+        <Reveal direction="up" delay={120} className="vx-trend-heading">
+          <h2>Why It’s More<br/>Than a Trend</h2>
+        </Reveal>
+        <Reveal direction="up" delay={200} className="vx-trend-half vx-trend-bottom">
+          <img src="/images/sculpture-bottom.png" alt="Classical sculpture lower half" loading="lazy"/>
+        </Reveal>
+      </div>
+      <Reveal direction="right" delay={100} className="vx-trend-col vx-trend-right">
+        <div className="vx-trend-rule vx-rule-bottom" aria-hidden="true">
+          <span className="vx-trend-cross"/>
+        </div>
+        <p>Learn how leading brands are making strides toward eco-friendly practices, from sourcing ethical materials to adopting transparent production processes. It’s time for luxury fashion to evolve, and you can be a part of that change.</p>
+      </Reveal>
+    </div>
   </section>;
 }
 

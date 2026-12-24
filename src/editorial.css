@@ -236,12 +236,27 @@ body { margin:0; }
 @media(max-width:860px){.vx-craft-layout{grid-template-columns:1fr;gap:48px;}.vx-craft-about p{max-width:520px;}}
 @media(max-width:560px){.vx-craft-grid{grid-template-columns:1fr;}.vx-reveal-left{transform:translateX(-30px);}.vx-reveal-right{transform:translateX(30px);}}
 
-/* Why It's More Than a Trend — Exact Editorial Artwork */
-.vx-trend{background:#080807;color:#f4eddf;padding:clamp(42px,6vw,88px) clamp(18px,5vw,64px);border-top:1px solid #b08e5a24;overflow:hidden;}
-.vx-trend-frame{max-width:960px;margin:0 auto;overflow:hidden;transform:translateY(32px) scale(0.96);transition:opacity 1s var(--ease-editorial),transform 1.1s var(--ease-editorial);}
-.vx-trend-frame.is-visible{opacity:1;transform:translateY(0) scale(1);}
-.vx-trend-full-art{width:100%;height:auto;display:block;mix-blend-mode:lighten;transition:transform 1.2s var(--ease-editorial);}
-.vx-trend-frame:hover .vx-trend-full-art{transform:scale(1.02);}
+/* Why It's More Than a Trend — Split Sculpture + Editorial Columns */
+.vx-trend{background:#080807;color:#f4eddf;padding:clamp(64px,8vw,112px) clamp(24px,7vw,100px);border-top:1px solid #b08e5a24;overflow:hidden;}
+.vx-trend-grid{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,340px) minmax(180px,1fr);gap:clamp(24px,4vw,56px);align-items:stretch;}
+.vx-trend-col{display:flex;flex-direction:column;gap:22px;min-height:100%;}
+.vx-trend-col p{margin:0;color:#e7dfd0;font-size:12.5px;line-height:1.78;max-width:235px;}
+.vx-trend-left{align-items:flex-start;}
+.vx-trend-right{justify-content:flex-end;align-items:flex-start;}
+.vx-trend-rule{position:relative;flex:1;width:1px;min-height:180px;background:#f4eddf99;margin-left:72px;}
+.vx-trend-cross{position:absolute;left:50%;transform:translateX(-50%);width:42px;height:1px;background:#f4eddfbb;}
+.vx-rule-top .vx-trend-cross{top:20px;}
+.vx-rule-bottom .vx-trend-cross{bottom:20px;}
+.vx-trend-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.vx-trend-half{width:min(100%,240px);overflow:hidden;}
+.vx-trend-half img{width:100%;height:auto;display:block;mix-blend-mode:lighten;transition:transform 1.1s var(--ease-editorial);}
+.vx-trend-top.vx-reveal{transform:translateY(-28px);}
+.vx-trend-bottom.vx-reveal{transform:translateY(28px);}
+.vx-trend-top.is-visible,.vx-trend-bottom.is-visible{transform:translateY(0);}
+.vx-trend:hover .vx-trend-top img{transform:translateY(-4px) scale(1.02);}
+.vx-trend:hover .vx-trend-bottom img{transform:translateY(4px) scale(1.02);}
+.vx-trend-heading h2{margin:4px 0;text-align:center;font:700 clamp(24px,2.8vw,34px)/1.28 var(--serif);color:#fbf6ec;letter-spacing:.01em;}
+@media(max-width:860px){.vx-trend-grid{grid-template-columns:1fr;gap:36px;text-align:center;}.vx-trend-col{align-items:center;}.vx-trend-col p{max-width:420px;}.vx-trend-rule{display:none;}.vx-trend-half{width:min(100%,210px);}}
 
 /* Luxury editorial marquee ribbon */
 .vx-marquee{overflow:hidden;background:#191510;border-top:1px solid #b08e5a38;border-bottom:1px solid #b08e5a38;padding:15px 0;white-space:nowrap;user-select:none;}
