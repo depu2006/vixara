@@ -106,6 +106,19 @@ function MoreDetailsSection({products}) {
   </section>;
 }
 
+function MoreThanATrendSection() {
+  return <section className="vx-trend" aria-label="Why It's More Than a Trend">
+    <Reveal direction="up" className="vx-trend-frame">
+      <img
+        className="vx-trend-full-art"
+        src="/images/more-than-a-trend.png"
+        alt="Why It's More Than a Trend — timeless sustainable luxury fashion"
+        loading="lazy"
+      />
+    </Reveal>
+  </section>;
+}
+
 function EditorialMarquee() {
   const items=['New Season Edit','Handpicked Kurtis','AI Virtual Try-On','Private Concierge','Timeless Silhouettes'];
   const track=[...items,...items];
@@ -384,7 +397,7 @@ export default function VixaraSite({collectionPage=false}) {
     </header>
     {menu&&<nav className="vx-mobile-menu" aria-label="Mobile navigation">{links.map(([name,fn])=><button key={name} onClick={()=>{setMenu(false);fn();}}>{name}<ArrowUpRight size={16}/></button>)}<Link to="/" onClick={()=>setMenu(false)}>Home <ArrowUpRight size={16}/></Link></nav>}
     <main key={location.pathname} className="vx-page-transition">
-      {!collectionPage&&<><Dashboard products={products} savedCount={saved.length} onCollection={()=>browse()} onVault={()=>browse('Vault')} onSaved={()=>browse('All',true)} onPrivate={()=>setModal('private')} onStudio={()=>openFirst('studio')} onOffer={()=>openFirst('offer')} onProduct={open}/><EditorialMarquee/><MoreDetailsSection products={products}/><EditorialBanner products={products} onBrowse={()=>browse('Available')}/></>}
+      {!collectionPage&&<><Dashboard products={products} savedCount={saved.length} onCollection={()=>browse()} onVault={()=>browse('Vault')} onSaved={()=>browse('All',true)} onPrivate={()=>setModal('private')} onStudio={()=>openFirst('studio')} onOffer={()=>openFirst('offer')} onProduct={open}/><EditorialMarquee/><MoreDetailsSection products={products}/><MoreThanATrendSection/><EditorialBanner products={products} onBrowse={()=>browse('Available')}/></>}
       {collectionPage&&<><div className="vx-collection-intro"><Link to="/">Home</Link><span>/</span><span>Collection</span></div><Collection products={products} saved={saved} toggle={toggle} onOpen={open} onlySaved={onlySaved} status={status} setStatus={setStatus} search={search} setSearch={setSearch} collectionPage={collectionPage}/></>}
       <section id="private" className="vx-private-strip"><Reveal direction="left"><p className="vx-kicker">Vixara private access</p><h2>Make it <em>personal.</em></h2><p>Leave your contact details to hear about new pieces and availability.</p></Reveal><Reveal direction="right" delay={100}><button className="vx-outline" onClick={()=>setModal('private')}>Request access <ArrowRight size={17}/></button></Reveal></section>
     </main>
