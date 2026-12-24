@@ -208,9 +208,9 @@ body { margin:0; }
 
 /* Scroll-triggered reveal (up / swipe-left / swipe-right) */
 .vx-editorial-shell{overflow-x:clip;}
-.vx-reveal{opacity:0;transform:translateY(28px);transition:opacity .85s var(--ease-editorial),transform .85s var(--ease-editorial);will-change:opacity,transform;}
-.vx-reveal-left{transform:translateX(-58px);}
-.vx-reveal-right{transform:translateX(58px);}
+.vx-reveal{opacity:0;transform:translateY(32px);transition:opacity .95s var(--ease-editorial),transform .95s var(--ease-editorial);will-change:opacity,transform;}
+.vx-reveal-left{transform:translateX(-90px);}
+.vx-reveal-right{transform:translateX(90px);}
 .vx-reveal.is-visible{opacity:1;transform:translate(0,0);}
 
 /* More Details For You — Clothing Craftsmanship Section */
@@ -252,9 +252,9 @@ body { margin:0; }
 .vx-sculpture-svg{width:100%;height:auto;display:block;transition:transform 1.1s var(--ease-editorial);}
 .vx-sculpture-svg path{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 1.6s var(--ease-editorial);}
 .vx-trend-half.is-visible .vx-sculpture-svg path{stroke-dashoffset:0;}
-.vx-trend-top.vx-reveal{transform:translateY(-24px);}
-.vx-trend-bottom.vx-reveal{transform:translateY(24px);}
-.vx-trend-top.is-visible,.vx-trend-bottom.is-visible{transform:translateY(0);}
+.vx-trend-top.vx-reveal-left{transform:translateX(-72px);}
+.vx-trend-bottom.vx-reveal-right{transform:translateX(72px);}
+.vx-trend-top.is-visible,.vx-trend-bottom.is-visible{transform:translate(0,0);}
 .vx-trend:hover .vx-trend-top .vx-sculpture-svg{transform:translateY(-4px) scale(1.02);}
 .vx-trend:hover .vx-trend-bottom .vx-sculpture-svg{transform:translateY(4px) scale(1.02);}
 .vx-trend-heading{text-align:center;margin:4px 0;}

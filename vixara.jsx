@@ -48,8 +48,8 @@ function Reveal({children,className='',delay=0,direction='up',as:Tag='div'}) {
     if(!el)return;
     if(typeof IntersectionObserver==='undefined'){setShown(true);return;}
     const io=new IntersectionObserver(([entry])=>{
-      if(entry.isIntersecting){setShown(true);io.disconnect();}
-    },{threshold:0.12,rootMargin:'0px 0px -30px 0px'});
+      setShown(entry.isIntersecting);
+    },{threshold:0.08,rootMargin:'0px 0px -20px 0px'});
     io.observe(el);
     return ()=>io.disconnect();
   },[]);
@@ -156,14 +156,14 @@ function MoreThanATrendSection() {
         </div>
       </Reveal>
       <div className="vx-trend-center">
-        <Reveal direction="up" className="vx-trend-half vx-trend-top">
+        <Reveal direction="left" className="vx-trend-half vx-trend-top">
           <SculptureTopSvg/>
         </Reveal>
-        <Reveal direction="up" delay={120} className="vx-trend-heading">
+        <Reveal direction="up" delay={100} className="vx-trend-heading">
           <span className="vx-kicker">Vixara Fashion</span>
           <h2>Why It’s More<br/>Than a Trend</h2>
         </Reveal>
-        <Reveal direction="up" delay={200} className="vx-trend-half vx-trend-bottom">
+        <Reveal direction="right" delay={180} className="vx-trend-half vx-trend-bottom">
           <SculptureBottomSvg/>
         </Reveal>
       </div>
