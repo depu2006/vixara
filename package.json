@@ -1,13 +1,13 @@
 {
   "name": "vixara-site",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "node ./node_modules/vite/bin/vite.js build",
     "preview": "vite preview",
-    "start": "node backend/server.js"
+    "start": "node --env-file-if-exists=.env backend/server.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

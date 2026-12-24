@@ -91,8 +91,8 @@ export function calculateLaunchPricing(inputPrice, discountPercent = 15) {
     discountPercent,
     discountAmount: Math.round(discountAmount),
     finalPrice: Math.round(finalPrice),
-    formattedOriginal: `$${numericPrice.toLocaleString()}`,
-    formattedFinal: `$${Math.round(finalPrice).toLocaleString()}`,
+    formattedOriginal: `₹${numericPrice.toLocaleString()}`,
+    formattedFinal: `₹${Math.round(finalPrice).toLocaleString()}`,
     discountCode: `VIXARA-VIP-${discountPercent}`
   };
 }
@@ -157,8 +157,8 @@ export async function launchProductWithPrice({
   });
 
   return {
-    success: true,
-    message: `Product ${sku} launched successfully at ${pricing.formattedFinal} (${discountPercent}% OFF from ${pricing.formattedOriginal})!`,
+    success: false,
+    message: `Launch preview for ${sku}: ${pricing.formattedFinal}. Shopify is not connected; no product has been published.`,
     timestamp,
     pricing,
     graphQLQuery: shopifyGraphQLMutation,
