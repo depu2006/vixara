@@ -106,31 +106,72 @@ function MoreDetailsSection({products}) {
   </section>;
 }
 
+function SculptureTopSvg() {
+  return <svg className="vx-sculpture-svg" viewBox="0 0 240 250" fill="none" aria-hidden="true">
+    {/* Outer sculpted marble crown & draped veil */}
+    <path d="M56 226 C40 198, 42 162, 58 134 C44 126, 38 106, 48 82 C62 46, 90 18, 120 14 C150 18, 178 46, 192 82 C202 106, 196 126, 182 134 C198 162, 200 198, 184 226" stroke="#efe6d5" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M96 20 C108 14, 132 14, 144 20" stroke="#efe6d5" strokeWidth="1.3" strokeLinecap="round" opacity="0.85"/>
+    {/* Fractured lower stone edge */}
+    <path d="M56 226 C72 232, 86 218, 102 222 C118 226, 130 212, 148 216 C164 220, 174 230, 184 226" stroke="#efe6d5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M62 218 C78 222, 92 210, 108 214 C124 218, 136 206, 152 210 C166 214, 174 220, 180 217" stroke="#efe6d5" strokeWidth="1.15" strokeLinecap="round" opacity="0.75"/>
+    {/* Classical drapery folds & inverted brow/nose contour */}
+    <path d="M70 132 C86 98, 154 98, 170 132" stroke="#efe6d5" strokeWidth="1.5" strokeLinecap="round"/>
+    <path d="M104 148 C114 142, 126 142, 136 148" stroke="#efe6d5" strokeWidth="1.5" strokeLinecap="round"/>
+    <path d="M106 160 C115 166, 125 166, 134 160" stroke="#efe6d5" strokeWidth="1.3" strokeLinecap="round"/>
+    <path d="M116 174 C112 186, 116 196, 122 200 C128 196, 132 186, 128 174" stroke="#efe6d5" strokeWidth="1.4" strokeLinecap="round"/>
+    {/* Side curls & hatching */}
+    <path d="M54 156 C40 162, 38 178, 50 184 C42 192, 46 206, 58 208" stroke="#efe6d5" strokeWidth="1.35" strokeLinecap="round"/>
+    <path d="M186 156 C200 162, 202 178, 190 184 C198 192, 194 206, 182 208" stroke="#efe6d5" strokeWidth="1.35" strokeLinecap="round"/>
+    <path d="M76 64 L88 54 M82 72 L94 62 M152 54 L164 64 M148 62 L160 72 M52 108 L64 114 M176 114 L188 108" stroke="#efe6d5" strokeWidth="1" strokeLinecap="round" opacity="0.65"/>
+  </svg>;
+}
+
+function SculptureBottomSvg() {
+  return <svg className="vx-sculpture-svg" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+    {/* Fractured upper stone edge */}
+    <path d="M54 44 C70 36, 84 46, 100 38 C118 30, 132 38, 150 28 C166 20, 178 26, 188 20" stroke="#efe6d5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    <path d="M58 52 C74 44, 88 54, 104 46 C122 38, 136 46, 154 36 C168 28, 178 34, 184 30" stroke="#efe6d5" strokeWidth="1.15" strokeLinecap="round" opacity="0.75"/>
+    {/* Classical nose, lips, jawline & neck */}
+    <path d="M54 44 C48 62, 54 78, 66 86 C68 112, 86 138, 120 142 C154 138, 172 112, 174 86 C186 78, 192 52, 188 20" stroke="#efe6d5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Nose */}
+    <path d="M118 52 C116 68, 112 78, 108 84 C112 89, 128 89, 132 84 C128 78, 124 68, 122 52" stroke="#efe6d5" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Lips */}
+    <path d="M104 102 C112 97, 117 100, 120 102 C123 100, 128 97, 136 102" stroke="#efe6d5" strokeWidth="1.45" strokeLinecap="round"/>
+    <path d="M105 104 C114 111, 126 111, 135 104" stroke="#efe6d5" strokeWidth="1.35" strokeLinecap="round"/>
+    <path d="M112 116 C117 119, 123 119, 128 116" stroke="#efe6d5" strokeWidth="1.1" strokeLinecap="round" opacity="0.8"/>
+    {/* Neck & base */}
+    <path d="M74 116 C76 146, 70 176, 62 194 C78 220, 162 220, 178 194 C170 172, 166 144, 166 116" stroke="#efe6d5" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round"/>
+    {/* Woodcut hatching */}
+    <path d="M78 178 L88 190 M84 174 L94 186 M152 186 L162 174 M146 190 L156 178 M112 208 C120 212, 130 212, 138 208" stroke="#efe6d5" strokeWidth="1" strokeLinecap="round" opacity="0.65"/>
+  </svg>;
+}
+
 function MoreThanATrendSection() {
-  return <section className="vx-trend" aria-label="Why It's More Than a Trend">
+  return <section className="vx-trend" aria-label="Vixara Fashion — Why It's More Than a Trend">
     <div className="vx-trend-grid">
       <Reveal direction="left" className="vx-trend-col vx-trend-left">
-        <p>Luxury fashion has long been associated with excess, but today’s discerning consumer is looking beyond opulence. Sustainability in luxury fashion is no longer a niche market; it’s an essential part of the industry’s future.</p>
+        <p>Vixara Fashion looks beyond fleeting fast-fashion excess. Mindful, lasting Indian wear crafted with care is no longer a niche choice — it is the heart of everyday elegance.</p>
         <div className="vx-trend-rule vx-rule-top" aria-hidden="true">
           <span className="vx-trend-cross"/>
         </div>
       </Reveal>
       <div className="vx-trend-center">
         <Reveal direction="up" className="vx-trend-half vx-trend-top">
-          <img src="/images/sculpture-top.png" alt="Classical sculpture upper half" loading="lazy"/>
+          <SculptureTopSvg/>
         </Reveal>
         <Reveal direction="up" delay={120} className="vx-trend-heading">
+          <span className="vx-kicker">Vixara Fashion</span>
           <h2>Why It’s More<br/>Than a Trend</h2>
         </Reveal>
         <Reveal direction="up" delay={200} className="vx-trend-half vx-trend-bottom">
-          <img src="/images/sculpture-bottom.png" alt="Classical sculpture lower half" loading="lazy"/>
+          <SculptureBottomSvg/>
         </Reveal>
       </div>
       <Reveal direction="right" delay={100} className="vx-trend-col vx-trend-right">
         <div className="vx-trend-rule vx-rule-bottom" aria-hidden="true">
           <span className="vx-trend-cross"/>
         </div>
-        <p>Learn how leading brands are making strides toward eco-friendly practices, from sourcing ethical materials to adopting transparent production processes. It’s time for luxury fashion to evolve, and you can be a part of that change.</p>
+        <p>From breathable natural cottons to small-batch botanical prints and thoughtful tailoring, every Vixara kurti is made to be worn, loved, and re-styled season after season.</p>
       </Reveal>
     </div>
   </section>;
