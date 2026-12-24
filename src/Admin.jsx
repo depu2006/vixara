@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Package, Plus, Edit2, Trash2, LogOut, CheckCircle, AlertCircle, Users, MessageSquare, Clock, Sparkles, ShieldAlert, Rocket, Sliders, Zap, Check, Upload, X, Image as ImageIcon } from 'lucide-react';
+import { Package, Plus, Edit2, Trash2, LogOut, CheckCircle, AlertCircle, Users, MessageSquare, Clock, Sparkles, ShieldAlert, Rocket, Sliders, Zap, Check, Upload, X, Image as ImageIcon, Eye, EyeOff } from 'lucide-react';
 import { launchProductWithPrice, calculateLaunchPricing } from '../backend/shopify-backend-launch.js';
 import './index.css';
 
@@ -9,6 +9,7 @@ export default function Admin() {
   const [token, setToken] = useState(localStorage.getItem('adminToken'));
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   
   const [activeTab, setActiveTab] = useState('products');
@@ -256,7 +257,12 @@ export default function Admin() {
           {error && <p style={{ color: '#ff4444', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertCircle size={16}/> {error}</p>}
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <input className="filter-btn" type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
-            <input className="filter-btn" type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
+            <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <input className="filter-btn" style={{ width: '100%', paddingRight: '44px' }} type={showPassword ? 'text' : 'password'} placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
+              <button type="button" onClick={() => setShowPassword(s => !s)} aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '10px', background: 'transparent', border: 'none', color: 'var(--bone-dim, #c9bb9f)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }}>
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
             <button className="btn-primary" type="submit" style={{ justifyContent: 'center' }}>Sign In</button>
           </form>
         </div>
