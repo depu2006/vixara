@@ -202,9 +202,35 @@ body { margin:0; }
 .vx-header-left nav button::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease-editorial);}
 .vx-header-left nav button:hover::after{transform:scaleX(1);transform-origin:left;}
 
-/* Scroll-triggered reveal */
+/* Scroll-triggered reveal (up / swipe-left / swipe-right) */
+.vx-editorial-shell{overflow-x:clip;}
 .vx-reveal{opacity:0;transform:translateY(28px);transition:opacity .85s var(--ease-editorial),transform .85s var(--ease-editorial);will-change:opacity,transform;}
-.vx-reveal.is-visible{opacity:1;transform:translateY(0);}
+.vx-reveal-left{transform:translateX(-58px);}
+.vx-reveal-right{transform:translateX(58px);}
+.vx-reveal.is-visible{opacity:1;transform:translate(0,0);}
+
+/* More Details For You — Clothing Craftsmanship Section */
+.vx-craft{position:relative;overflow:hidden;background:#0d0c0a;color:#f5ede0;padding:clamp(64px,8vw,110px) clamp(24px,7vw,100px);border-top:1px solid #b08e5a2e;}
+.vx-craft-floral{position:absolute;top:-6px;left:-10px;width:clamp(120px,15vw,210px);height:auto;color:#c7a46b;pointer-events:none;opacity:.55;}
+.vx-craft-head{text-align:center;max-width:640px;margin:0 auto clamp(42px,5vw,68px);}
+.vx-craft-head h2{font:600 clamp(28px,3.6vw,44px)/1.12 var(--sans);letter-spacing:-.01em;margin:0;color:#fbf6ec;}
+.vx-craft-swoosh{width:min(240px,62%);height:auto;display:block;margin:8px auto 0;}
+.vx-craft-layout{display:grid;grid-template-columns:minmax(260px,.9fr) minmax(0,1.25fr);gap:clamp(34px,5vw,76px);align-items:start;max-width:1220px;margin:0 auto;}
+.vx-craft-about{text-align:center;}
+.vx-craft-about h3{font:600 clamp(21px,2.2vw,28px)/1.2 var(--sans);color:#c9a568;margin:0 0 26px;letter-spacing:.01em;}
+.vx-craft-photo{width:min(100%,290px);aspect-ratio:1/1.06;margin:0 auto 28px;overflow:hidden;border:1px solid #b08e5a38;background:#191611;}
+.vx-craft-photo img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;transition:transform .9s var(--ease-editorial);}
+.vx-craft-about:hover .vx-craft-photo img{transform:scale(1.05);}
+.vx-craft-about p{margin:0 auto;max-width:410px;color:#bfb5a3;font-size:13px;line-height:1.85;}
+.vx-craft-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #ffffff1a;border-left:1px solid #ffffff1a;}
+.vx-craft-card{position:relative;padding:clamp(30px,3.6vw,48px) clamp(22px,2.8vw,38px);border-right:1px solid #ffffff1a;border-bottom:1px solid #ffffff1a;background:transparent;transition:background .4s ease,border-color .4s ease;}
+.vx-craft-card:hover{background:#18140f;border-color:#c9a56844;}
+.vx-craft-num{position:absolute;top:-11px;left:clamp(22px,2.8vw,38px);background:#0d0c0a;padding:0 10px;font:500 clamp(20px,2vw,26px)/1 var(--sans);color:#c9a568;letter-spacing:.04em;transition:background .4s ease;}
+.vx-craft-card:hover .vx-craft-num{background:#120f0b;}
+.vx-craft-card h4{font:600 clamp(18px,1.7vw,22px)/1.25 var(--sans);color:#fbf6ec;margin:14px 0 12px;}
+.vx-craft-card p{margin:0;color:#b2a794;font-size:13px;line-height:1.75;}
+@media(max-width:860px){.vx-craft-layout{grid-template-columns:1fr;gap:48px;}.vx-craft-about p{max-width:520px;}}
+@media(max-width:560px){.vx-craft-grid{grid-template-columns:1fr;}.vx-reveal-left{transform:translateX(-30px);}.vx-reveal-right{transform:translateX(30px);}}
 
 /* Luxury editorial marquee ribbon */
 .vx-marquee{overflow:hidden;background:#191510;border-top:1px solid #b08e5a38;border-bottom:1px solid #b08e5a38;padding:15px 0;white-space:nowrap;user-select:none;}

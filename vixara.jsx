@@ -40,7 +40,7 @@ function useCatalog() {
   return {products,source};
 }
 
-function Reveal({children,className='',delay=0,as:Tag='div'}) {
+function Reveal({children,className='',delay=0,direction='up',as:Tag='div'}) {
   const ref=useRef(null);
   const [shown,setShown]=useState(false);
   useEffect(()=>{
@@ -49,11 +49,61 @@ function Reveal({children,className='',delay=0,as:Tag='div'}) {
     if(typeof IntersectionObserver==='undefined'){setShown(true);return;}
     const io=new IntersectionObserver(([entry])=>{
       if(entry.isIntersecting){setShown(true);io.disconnect();}
-    },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+    },{threshold:0.12,rootMargin:'0px 0px -30px 0px'});
     io.observe(el);
     return ()=>io.disconnect();
   },[]);
-  return <Tag ref={ref} className={`vx-reveal ${shown?'is-visible':''} ${className}`} style={delay?{transitionDelay:`${delay}ms`}:undefined}>{children}</Tag>;
+  return <Tag ref={ref} className={`vx-reveal vx-reveal-${direction} ${shown?'is-visible':''} ${className}`} style={delay?{transitionDelay:`${delay}ms`}:undefined}>{children}</Tag>;
+}
+
+function MoreDetailsSection({products}) {
+  const craftPhoto=products.find(p=>p.id==='VX-1003')||products[2]||products[0];
+  const pillars=[
+    {num:'01',title:'Pure Fabrics',text:'Breathable cottons, soft blends, and rich drapes handpicked for effortless all-day comfort.'},
+    {num:'02',title:'Artisan Prints',text:'Timeless botanical, paisley, and festive motifs crafted with fine attention to detail.'},
+    {num:'03',title:'Tailored Fit',text:'Flattering straight kurtis and peplum silhouettes cut to move gracefully with you.'},
+    {num:'04',title:'Curated Drops',text:'Small-batch seasonal pieces with AI virtual try-on and personal styling concierge.'},
+  ];
+  return <section className="vx-craft" aria-label="More details about Vixara craftsmanship">
+    <svg className="vx-craft-floral" viewBox="0 0 180 180" fill="none" aria-hidden="true">
+      <path d="M12 12 C52 38, 86 78, 128 168" stroke="currentColor" strokeWidth="1" opacity="0.45"/>
+      <path d="M56 54 C38 42, 22 48, 28 66 C34 78, 52 72, 56 54Z" stroke="currentColor" strokeWidth="1" opacity="0.45"/>
+      <path d="M74 78 C96 64, 114 70, 108 90 C102 104, 82 96, 74 78Z" stroke="currentColor" strokeWidth="1" opacity="0.4"/>
+      <path d="M98 118 C76 112, 66 128, 78 142 C88 152, 102 138, 98 118Z" stroke="currentColor" strokeWidth="1" opacity="0.38"/>
+      <circle cx="42" cy="59" r="3" fill="currentColor" opacity="0.35"/>
+      <circle cx="93" cy="82" r="2.5" fill="currentColor" opacity="0.35"/>
+    </svg>
+    <Reveal direction="up" className="vx-craft-head">
+      <h2>More Details For You</h2>
+      <svg className="vx-craft-swoosh" viewBox="0 0 260 28" fill="none" aria-hidden="true">
+        <path d="M14 23 C82 4, 168 2, 246 20" stroke="url(#vxGoldArc)" strokeWidth="2.4" strokeLinecap="round"/>
+        <path d="M14 23 C36 17, 58 14, 78 13" stroke="url(#vxGoldArc)" strokeWidth="1.4" strokeLinecap="round" opacity="0.7"/>
+        <defs>
+          <linearGradient id="vxGoldArc" x1="14" y1="20" x2="246" y2="20" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#c9a568"/>
+            <stop offset="55%" stopColor="#e2c58a"/>
+            <stop offset="100%" stopColor="#c9a568" stopOpacity="0"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </Reveal>
+    <div className="vx-craft-layout">
+      <Reveal direction="left" className="vx-craft-about">
+        <h3>About the Craft</h3>
+        <div className="vx-craft-photo">
+          {craftPhoto&&<ProductImage product={craftPhoto} loading="lazy"/>}
+        </div>
+        <p>Every Vixara piece is thoughtfully selected for fabric integrity, enduring color, and refined everyday elegance. From morning gatherings to festive evenings, our kurtis are designed to feel as remarkable as they look.</p>
+      </Reveal>
+      <div className="vx-craft-grid">
+        {pillars.map((item,i)=><Reveal key={item.num} direction="right" delay={i*90} className="vx-craft-card">
+          <span className="vx-craft-num">{item.num}</span>
+          <h4>{item.title}</h4>
+          <p>{item.text}</p>
+        </Reveal>)}
+      </div>
+    </div>
+  </section>;
 }
 
 function EditorialMarquee() {
@@ -221,10 +271,10 @@ function Dashboard({products,savedCount,onCollection,onVault,onSaved,onPrivate,o
 function EditorialBanner({products,onBrowse}) {
   const first=products.find(p=>p.id==='VX-1002')||products[0];
   const second=products.find(p=>p.id==='VX-1006')||products[1];
-  return <Reveal className="vx-editorial-banner">
-    <div className="vx-banner-copy"><span className="vx-kicker">The seasonal edit</span><h2>Everyday<br/><em>elegance.</em></h2><p>Botanical prints, rich hues and effortless silhouettes.</p><button className="vx-banner-button" onClick={onBrowse}>Shop the edit <ArrowRight size={17}/></button></div>
-    <div className="vx-banner-photos">{first&&<ProductImage product={first} loading="lazy"/>}{second&&<ProductImage product={second} loading="lazy"/>}</div>
-  </Reveal>;
+  return <div className="vx-editorial-banner">
+    <Reveal direction="left" className="vx-banner-copy"><span className="vx-kicker">The seasonal edit</span><h2>Everyday<br/><em>elegance.</em></h2><p>Botanical prints, rich hues and effortless silhouettes.</p><button className="vx-banner-button" onClick={onBrowse}>Shop the edit <ArrowRight size={17}/></button></Reveal>
+    <Reveal direction="right" delay={120} className="vx-banner-photos">{first&&<ProductImage product={first} loading="lazy"/>}{second&&<ProductImage product={second} loading="lazy"/>}</Reveal>
+  </div>;
 }
 
 function ProductCard({p,saved,toggle,onOpen,index=0}) {
@@ -329,9 +379,9 @@ export default function VixaraSite({collectionPage=false}) {
     </header>
     {menu&&<nav className="vx-mobile-menu" aria-label="Mobile navigation">{links.map(([name,fn])=><button key={name} onClick={()=>{setMenu(false);fn();}}>{name}<ArrowUpRight size={16}/></button>)}<Link to="/" onClick={()=>setMenu(false)}>Home <ArrowUpRight size={16}/></Link></nav>}
     <main key={location.pathname} className="vx-page-transition">
-      {!collectionPage&&<><Dashboard products={products} savedCount={saved.length} onCollection={()=>browse()} onVault={()=>browse('Vault')} onSaved={()=>browse('All',true)} onPrivate={()=>setModal('private')} onStudio={()=>openFirst('studio')} onOffer={()=>openFirst('offer')} onProduct={open}/><EditorialMarquee/><EditorialBanner products={products} onBrowse={()=>browse('Available')}/></>}
+      {!collectionPage&&<><Dashboard products={products} savedCount={saved.length} onCollection={()=>browse()} onVault={()=>browse('Vault')} onSaved={()=>browse('All',true)} onPrivate={()=>setModal('private')} onStudio={()=>openFirst('studio')} onOffer={()=>openFirst('offer')} onProduct={open}/><EditorialMarquee/><MoreDetailsSection products={products}/><EditorialBanner products={products} onBrowse={()=>browse('Available')}/></>}
       {collectionPage&&<><div className="vx-collection-intro"><Link to="/">Home</Link><span>/</span><span>Collection</span></div><Collection products={products} saved={saved} toggle={toggle} onOpen={open} onlySaved={onlySaved} status={status} setStatus={setStatus} search={search} setSearch={setSearch} collectionPage={collectionPage}/></>}
-      <Reveal as="section" id="private" className="vx-private-strip"><div><p className="vx-kicker">Vixara private access</p><h2>Make it <em>personal.</em></h2><p>Leave your contact details to hear about new pieces and availability.</p></div><button className="vx-outline" onClick={()=>setModal('private')}>Request access <ArrowRight size={17}/></button></Reveal>
+      <section id="private" className="vx-private-strip"><Reveal direction="left"><p className="vx-kicker">Vixara private access</p><h2>Make it <em>personal.</em></h2><p>Leave your contact details to hear about new pieces and availability.</p></Reveal><Reveal direction="right" delay={100}><button className="vx-outline" onClick={()=>setModal('private')}>Request access <ArrowRight size={17}/></button></Reveal></section>
     </main>
     <footer className="vx-footer"><Link className="vx-wordmark" to="/">VIXARA<span>INDIAN WEAR</span></Link><div><Link to="/collection">Collection</Link><button onClick={()=>browse('Vault')}>The vault</button><button onClick={()=>setModal('private')}>Contact</button></div><div className="vx-footer-meta"><span>© {new Date().getFullYear()} Vixara</span><Link to="/admin">Admin</Link></div></footer>
     {(source==='local'||source==='legacy')&&<p className="vx-catalog-note">{source==='local'?'Showing the saved catalog. Live requests require a connected backend.':'Showing the supplied catalog alongside compatible live additions.'}</p>}
