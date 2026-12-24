@@ -113,6 +113,27 @@ app.delete('/api/products/:id',authorize,wrap(async(req,res)=>{
 }));
 app.get('/api/leads',authorize,wrap(async(req,res)=>res.json(await all('SELECT * FROM Leads ORDER BY created_at DESC'))));
 app.get('/api/feedback',authorize,wrap(async(req,res)=>res.json(await all('SELECT * FROM Feedback ORDER BY created_at DESC'))));
+async function notifyAdminWhatsApp(message){
+  const to=(process.env.ADMIN_WHATSAPP_NUMBER||'').replace(/\D/g,'');
+  if(!to)return;
+  // Option 1: Free personal WhatsApp alert via CallMeBot
+  if(process.env.CALLMEBOT_API_KEY){
+    const url=`https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(to)}&text=${encodeURIComponent(message)}&apikey=${encodeURIComponent(process.env.CALLMEBOT_API_KEY)}`;
+    const r=await fetch(url,{signal:AbortSignal.timeout(10000)});
+    if(!r.ok)throw new Error('CallMeBot WhatsApp HTTP '+r.status);
+    return;
+  }
+  // Option 2: Official Meta WhatsApp Cloud API
+  if(process.env.WHATSAPP_TOKEN&&process.env.WHATSAPP_PHONE_ID){
+    const r=await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(process.env.WHATSAPP_PHONE_ID)}/messages`,{
+      method:'POST',
+      headers:{Authorization:`Bearer ${process.env.WHATSAPP_TOKEN}`,'Content-Type':'application/json'},
+      body:JSON.stringify({messaging_product:'whatsapp',to,type:'text',text:{body:message}}),
+      signal:AbortSignal.timeout(10000),
+    });
+    if(!r.ok)throw new Error('Meta WhatsApp HTTP '+r.status);
+  }
+}
 app.post('/api/interest',wrap(async(req,res)=>{
   const body=req.body||{},channel=body.commsPreference||body.channel||(String(body.email||'').includes('@')?'Email':'WhatsApp');
   const value=clean(body.contact||body.email,200),size=clean(body.size,40),product=clean(body.productId,80);
@@ -120,6 +141,8 @@ app.post('/api/interest',wrap(async(req,res)=>{
   if(product&&!await get('SELECT id FROM Products WHERE id=?',[product]))return res.status(404).json({error:'Product no longer exists'});
   await run('INSERT INTO Leads(email,size,comms_preference,product_id) VALUES(?,?,?,?)',[value,size,channel,product||null]);
   const {count}=await get('SELECT COUNT(*) AS count FROM Leads');
+  const alertText=`New Vixara Interest #${count}\nProduct: ${product||'General'}\nSize: ${size||'N/A'}\nVia: ${channel}\nContact: ${value}`;
+  notifyAdminWhatsApp(alertText).catch(err=>console.error('WhatsApp alert failed:',err.message));
   res.json({success:true,interestCount:count});
 }));
 app.post('/api/feedback',wrap(async(req,res)=>{
