@@ -256,11 +256,11 @@ export default function Admin() {
           <h2 className="display" style={{ marginBottom: '24px', textAlign: 'center' }}>Admin Access</h2>
           {error && <p style={{ color: '#ff4444', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}><AlertCircle size={16}/> {error}</p>}
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-            <input className="filter-btn" type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
+            <input className="filter-btn" style={{ textTransform: 'none', letterSpacing: 'normal', color: '#1a1915', background: '#ffffff' }} type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-              <input className="filter-btn" style={{ width: '100%', paddingRight: '44px' }} type={showPassword ? 'text' : 'password'} placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
-              <button type="button" onClick={() => setShowPassword(s => !s)} aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '10px', background: 'transparent', border: 'none', color: 'var(--bone-dim, #c9bb9f)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }}>
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              <input className="filter-btn" style={{ width: '100%', paddingRight: '46px', textTransform: 'none', letterSpacing: 'normal', color: '#1a1915', background: '#ffffff' }} type={showPassword ? 'text' : 'password'} placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck="false" required />
+              <button type="button" onClick={() => setShowPassword(s => !s)} aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '10px', background: 'transparent', border: 'none', color: '#1a1915', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '4px' }}>
+                {showPassword ? <EyeOff size={19} strokeWidth={2} /> : <Eye size={19} strokeWidth={2} />}
               </button>
             </div>
             <button className="btn-primary" type="submit" style={{ justifyContent: 'center' }}>Sign In</button>

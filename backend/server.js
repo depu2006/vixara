@@ -40,13 +40,23 @@ async function initialize(){
   await migrate('Feedback',{product_id:'TEXT'});
   await run('CREATE TABLE IF NOT EXISTS Quotes (id TEXT PRIMARY KEY, product_id TEXT, price REAL, discount_percent INTEGER, expires_at TEXT)');
   await run('CREATE TABLE IF NOT EXISTS CatalogMeta (key TEXT PRIMARY KEY, value TEXT)');
+  const envUser=clean(process.env.ADMIN_USERNAME,100);
+  const envPass=process.env.ADMIN_PASSWORD||'';
   const admin=await get('SELECT COUNT(*) AS count FROM AdminUsers');
   if(!admin.count){
-    const username=clean(process.env.ADMIN_USERNAME,100)||'admin';
-    const password=process.env.ADMIN_PASSWORD||'';
-    if(password.length<8||Buffer.byteLength(password)>72)throw new Error('For a new database, set ADMIN_PASSWORD (8–72 bytes).');
-    await run('INSERT INTO AdminUsers(username,password) VALUES(?,?)',[username,await bcrypt.hash(password,12)]);
+    const username=envUser||'admin';
+    if(envPass.length<8||Buffer.byteLength(envPass)>72)throw new Error('For a new database, set ADMIN_PASSWORD (8–72 bytes).');
+    await run('INSERT INTO AdminUsers(username,password) VALUES(?,?)',[username,await bcrypt.hash(envPass,12)]);
     console.log('Admin user created:',username);
+  }else if(envUser&&envPass.length>=8&&Buffer.byteLength(envPass)<=72){
+    const existing=await get('SELECT * FROM AdminUsers WHERE username=?',[envUser]);
+    const hash=await bcrypt.hash(envPass,12);
+    if(existing){
+      await run('UPDATE AdminUsers SET password=? WHERE id=?',[hash,existing.id]);
+    }else{
+      await run('INSERT INTO AdminUsers(username,password) VALUES(?,?)',[envUser,hash]);
+    }
+    console.log('Admin credentials synced from environment for:',envUser);
   }
   if(!await get("SELECT value FROM CatalogMeta WHERE key='seeded'")){
     await run('BEGIN');
