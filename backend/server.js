@@ -4,6 +4,7 @@ import sqlite3 from 'sqlite3';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import path from 'path';
+import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { VIXARA_CATALOG } from './catalog.js';
@@ -149,6 +150,71 @@ app.post('/api/launch',authorize,wrap(async(req,res)=>{
   if(!Number.isFinite(price)||price<=0)return res.status(400).json({error:'Invalid launch price'});
   const {count}=await get('SELECT COUNT(*) AS count FROM Leads');
   res.json({success:false,eligible:count>=50,interestCount:count,warning:count<50?'Only '+count+' expressions of interest; recommended threshold is 50.':'Threshold reached. Shopify publication is not configured.'});
+}));
+async function imageInputToBlob(input){
+  if(typeof input!=='string'||!input.trim())throw new Error('Missing image data');
+  if(input.startsWith('data:image/')){
+    const match=input.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,(.+)$/i);
+    if(!match)throw new Error('Unsupported image format. Use JPEG, PNG, or WEBP.');
+    const mime=match[1].toLowerCase()==='image/jpg'?'image/jpeg':match[1].toLowerCase();
+    return new Blob([Buffer.from(match[2],'base64')],{type:mime});
+  }
+  if(input.startsWith('/images/')){
+    const filename=path.basename(input);
+    const filePath=path.resolve(__dirname,'../public/images',filename);
+    const data=await fs.readFile(filePath);
+    const ext=path.extname(filename).toLowerCase();
+    const mime=ext==='.png'?'image/png':ext==='.webp'?'image/webp':'image/jpeg';
+    return new Blob([data],{type:mime});
+  }
+  if(/^https:\/\//i.test(input)){
+    const resp=await fetch(input,{signal:AbortSignal.timeout(15000)});
+    if(!resp.ok)throw new Error('Could not load garment image');
+    const mime=resp.headers.get('content-type')?.split(';')[0]||'image/jpeg';
+    return new Blob([await resp.arrayBuffer()],{type:mime});
+  }
+  throw new Error('Invalid image source');
+}
+app.post('/api/try-on',wrap(async(req,res)=>{
+  const personImage=req.body?.personImage;
+  const garmentImage=req.body?.garmentImage;
+  const garmentDescription=clean(req.body?.garmentDescription,200)||'Indian ethnic kurthi dress, full length';
+  if(!personImage||!garmentImage)return res.status(400).json({error:'Both your photo and the kurthi image are required.'});
+  let personBlob,garmentBlob;
+  try{
+    [personBlob,garmentBlob]=await Promise.all([imageInputToBlob(personImage),imageInputToBlob(garmentImage)]);
+  }catch(e){
+    return res.status(400).json({error:e.message||'Invalid image data'});
+  }
+  try{
+    const {Client,handle_file}=await import('@gradio/client');
+    const options=process.env.HF_TOKEN?{hf_token:process.env.HF_TOKEN}:{};
+    const client=await Client.connect('yisol/IDM-VTON',options);
+    const result=await client.predict('/tryon',{
+      dict:{background:handle_file(personBlob),layers:[],composite:null},
+      garm_img:handle_file(garmentBlob),
+      garment_des:garmentDescription,
+      is_checked:true,
+      is_checked_crop:false,
+      denoise_steps:30,
+      seed:42,
+    });
+    const outputItem=Array.isArray(result?.data)?result.data[0]:null;
+    const outputUrl=typeof outputItem==='string'?outputItem:outputItem?.url;
+    if(!outputUrl)return res.status(502).json({error:'AI model did not return a fitted image. Please try again.'});
+    const outResp=await fetch(outputUrl,{signal:AbortSignal.timeout(25000)});
+    if(!outResp.ok)return res.status(502).json({error:'Could not retrieve the generated try-on image.'});
+    const outMime=outResp.headers.get('content-type')?.split(';')[0]||'image/png';
+    const base64=Buffer.from(await outResp.arrayBuffer()).toString('base64');
+    res.json({image:`data:${outMime};base64,${base64}`});
+  }catch(e){
+    const msg=String(e?.message||e||'');
+    console.error('AI try-on error:',msg);
+    if(/quota|rate limit|zerogpu|too many|busy|queue/i.test(msg)){
+      return res.status(429).json({error:'The free AI try-on GPU queue is busy or rate-limited right now. Please try again in a minute, or add a free HF_TOKEN in Render settings.'});
+    }
+    res.status(503).json({error:'AI try-on service is temporarily unavailable. You can still use the manual preview.'});
+  }
 }));
 app.get('/api/health',(req,res)=>res.json({status:'ok'}));
 app.use((err,req,res,next)=>{console.error(err.message);res.status(500).json({error:'Server could not complete the request'});});

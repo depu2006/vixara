@@ -161,6 +161,14 @@ body { margin:0; }
 .vx-error{padding:11px;border:1px solid #9c5959;background:#4c2525;color:#ffdfdf!important;font-size:12px;}
 .vx-response{padding:12px;border:1px solid #b9955a77;background:#30291b;color:#ede2c9!important;font-size:12px;line-height:1.5;}
 .vx-response p{margin:8px 0;}
+/* Full-body pose check & AI try-on indicators */
+.tryon-check{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;font-size:12px;line-height:1.4;border:1px solid #9e825555;background:#242019;color:#e6d7bd;}
+.tryon-check-full{border-color:#4b8f66;background:#16281d;color:#c9f0d8;}
+.tryon-check-partial,.tryon-check-none{border-color:#b57c3a;background:#2c2012;color:#f5d5a7;}
+.tryon-check-fallback{border-color:#8a7d65;background:#23201a;color:#ddd2bc;}
+.tryon-spin{animation:vx-spin 1s linear infinite;flex-shrink:0;}
+@keyframes vx-spin{to{transform:rotate(360deg)}}
+.tryon-actions .vx-solid:disabled{opacity:.45;cursor:not-allowed;}
 /* Existing admin remains a separate authenticated route. */
 .admin-page .admin-tabs{flex-wrap:wrap;}
 .admin-page .admin-table-wrap{border:1px solid var(--hairline);}
